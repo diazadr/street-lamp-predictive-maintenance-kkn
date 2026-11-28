@@ -16,17 +16,18 @@ read from the INA219 power register.
 """
 
 # Product specification (seller listing). Team decision of 23 Nov 2026: follow
-# the product listing; the unit is the 90 W variant.
+# the product listing; the unit is the 90 W variant. Panel and battery corrected
+# by the hardware lead on 28 Nov 2026 (journal v7): panel 6 V 12 W, battery 12 Ah.
 PRODUCT = {
     "name": "Lampu jalan solar terintegrasi, varian 90 W",
     # Listed rating of the variant. The LED board actually draws far less:
     # ~0.46 W median, 2.3 W peak in the 22-24 Oct 2026 data.
     "lamp_power_rating_w": 90.0,
-    "panel_wp": 8.0,
+    "panel_wp": 12.0,
     "panel_nominal_v": 6.0,
     "battery_chemistry": "LiFePO4",
     "battery_nominal_v": 3.2,
-    "battery_capacity_ah": 5.0,
+    "battery_capacity_ah": 12.0,
 }
 
 TIME = "time"

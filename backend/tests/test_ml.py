@@ -61,7 +61,7 @@ def test_healthy_lamp_in_device_units() -> None:
     assert result["health_score"] == 100
     assert result["lamp"]["on_current_a"] == pytest.approx(0.14)   # 140 mA converted to A
     assert 0 < result["battery"]["soc_pct"] <= 100
-    assert result["battery"]["capacity_ah"] == 5.0                 # product: 5000 mAh LiFePO4
+    assert result["battery"]["capacity_ah"] == 12.0                # installed unit: 12 Ah LiFePO4
 
 
 def test_dead_battery_at_night_is_critical() -> None:
@@ -83,8 +83,8 @@ def test_temperature_internal_is_used_when_ambient_is_missing() -> None:
 def test_battery_spec_follows_the_lamp_record() -> None:
     assert engine.battery_spec_for(SimpleNamespace(battery_capacity_wh=16)).capacity_ah == pytest.approx(5.0)
     assert engine.battery_spec_for(SimpleNamespace(battery_capacity_wh=38.4)).capacity_ah == pytest.approx(12.0)
-    assert engine.battery_spec_for(SimpleNamespace(battery_capacity_wh=None)).capacity_ah == 5.0
-    assert engine.battery_spec_for(None).capacity_ah == 5.0
+    assert engine.battery_spec_for(SimpleNamespace(battery_capacity_wh=None)).capacity_ah == 12.0
+    assert engine.battery_spec_for(None).capacity_ah == 12.0
 
 
 def test_apply_result_updates_lamp_and_builds_prediction() -> None:

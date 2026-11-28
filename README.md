@@ -96,7 +96,7 @@ The default admin account is set by `FIRST_ADMIN_EMAIL` / `FIRST_ADMIN_PASSWORD`
 ## **Usage**
 1. Log in as admin and approve newly registered operators.
 2. Add places and lamps, and assign each lamp its device ID.
-3. Connect the ESP32 devices to the MQTT broker and publish telemetry to the `pju/...` topics.
+3. Connect the ESP32 devices to the MQTT broker. The backend accepts telemetry on `pju/<place>/<lamp_code>/telemetry` and on the field sketch's `polman/kkn-indrakila/pju/<chipId>/telemetry`; for the latter, register the lamp with `lamp_code` equal to the payload's `device_id` (e.g. `kkn-indrakila-F8DAD4D4`). Battery capacity is read from the lamp's `battery_capacity_wh` (38.4 Wh for the installed 12 Ah LiFePO4 unit).
 4. Monitor lamp status on the dashboard and map, and respond to alerts and repair tickets.
 5. Control brightness and schedules from the lamp detail page.
 
