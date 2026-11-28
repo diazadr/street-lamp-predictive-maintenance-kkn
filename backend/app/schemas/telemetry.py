@@ -21,6 +21,20 @@ LOGGER_KEYS = {
     "Lux": "lux",
     "Temp_C": "temperature_ambient",  # DS18B20 hangs in open air
 }
+# JSON keys of the ESP32 MQTT sketch (topic polman/kkn-indrakila/pju/<chipId>/telemetry), e.g.
+# {"device_id":"kkn-indrakila-F8DAD4D4","uptime_ms":700248,"v1_solar":0.78,"i1_solar_ma":0.00,...}.
+# The sketch sends no wall-clock time, so the server stamps the reading when it arrives.
+FIRMWARE_KEYS = {
+    "v1_solar": "solar_voltage",
+    "i1_solar_ma": "solar_current",
+    "p1_solar_mw": "solar_power",
+    "v2_batt": "battery_voltage",
+    "i2_batt_ma": "battery_current",
+    "v3_load": "voltage",
+    "i3_load_ma": "current",
+    "p3_load_mw": "power",
+    "temp_c": "temperature_ambient",
+}
 WIB = timezone(timedelta(hours=7))
 
 
@@ -63,6 +77,8 @@ class TelemetryCreate(ORMModel):
         if isinstance(data, dict) and any(key in data for key in LOGGER_KEYS):
             data = {LOGGER_KEYS.get(key, key): value for key, value in data.items()}
             data["timestamp"] = _logger_timestamp(data.get("timestamp"))
+        if isinstance(data, dict) and any(key in data for key in FIRMWARE_KEYS):
+            data = {FIRMWARE_KEYS.get(key, key): value for key, value in data.items()}
         return data
 
 

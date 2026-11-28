@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     mqtt_port: int = 1883
     mqtt_username: str | None = None
     mqtt_password: str | None = None
-    mqtt_base_topic: str = "pju/#"
+    mqtt_base_topic: str = "pju/#,+/+/pju/+/telemetry"  # comma-separated filters
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
     first_admin_email: str | None = None
     first_admin_password: str | None = None

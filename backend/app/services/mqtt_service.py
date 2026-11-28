@@ -12,6 +12,29 @@ from app.schemas.iot import DeviceLogPayload, HeartbeatPayload, OtaStatusPayload
 from app.schemas.telemetry import TelemetryCreate
 from app.services.iot_ingestion_service import ingest_device_log_payload, ingest_heartbeat_payload, ingest_ota_status_payload, ingest_telemetry_payload
 
+DEFAULT_TOPICS = "pju/#,+/+/pju/+/telemetry"
+
+
+def subscription_topics(setting: str | None) -> list[str]:
+    """MQTT_BASE_TOPIC may list several filters separated by commas."""
+    topics = [t.strip() for t in (setting or DEFAULT_TOPICS).split(",") if t.strip()]
+    return topics or DEFAULT_TOPICS.split(",")
+
+
+def parse_topic(topic: str) -> tuple[str, str] | None:
+    """(device or lamp code, event type) for the two topic layouts in use, else None.
+
+    * ``pju/<place>/<lamp_code>/<event>``: backend layout, also used for commands;
+    * ``<org>/<site>/pju/<chipId>/<event>``: the ESP32 sketch, e.g.
+      ``polman/kkn-indrakila/pju/F8DAD4D4/telemetry``.
+    """
+    parts = topic.split("/")
+    if len(parts) >= 4 and parts[0] == "pju":
+        return parts[2], parts[3]
+    if len(parts) >= 5 and parts[2] == "pju":
+        return parts[3], parts[4]
+    return None
+
 
 class MQTTService:
     def __init__(self) -> None:
@@ -56,9 +79,9 @@ class MQTTService:
                     self._connected = True
                     logger.info("Successfully connected to MQTT broker at {}:{}", self.settings.mqtt_host, self.settings.mqtt_port)
                     
-                    topic = self.settings.mqtt_base_topic or "pju/#"
-                    await client.subscribe(topic)
-                    logger.info("Subscribed to MQTT topic: {}", topic)
+                    for topic in subscription_topics(self.settings.mqtt_base_topic):
+                        await client.subscribe(topic)
+                        logger.info("Subscribed to MQTT topic: {}", topic)
                     
                     async for message in client.messages:
                         topic_str = str(message.topic)
@@ -87,12 +110,14 @@ class MQTTService:
             logger.warning("Failed to decode MQTT payload on topic {}: {}", topic, exc)
             return
 
-        parts = topic.split("/")
-        if len(parts) < 4 or parts[0] != "pju":
+        route = parse_topic(topic)
+        if route is None:
             logger.warning("Ignoring MQTT topic with unexpected format: {}", topic)
             return
-        lamp_code = data.get("lamp_code") or parts[2]
-        event_type = parts[3]
+        topic_device, event_type = route
+        # The ESP32 sketch names itself in "device_id" (kkn-indrakila-<chipId>); register the
+        # lamp under that code. Older payloads carry lamp_code; the topic is the last resort.
+        lamp_code = data.get("lamp_code") or data.get("device_id") or topic_device
         data["lamp_code"] = lamp_code
         try:
             async with AsyncSessionLocal() as db:
